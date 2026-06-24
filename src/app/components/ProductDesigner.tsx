@@ -1,8 +1,18 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Minus, Upload, ShoppingCart, RotateCcw, Check } from "lucide-react";
+import { Plus, Minus, Upload, ShoppingCart, RotateCcw, Check, Download, Image as ImageIcon, Loader2 } from "lucide-react";
+import { toPng } from "html-to-image";
+import { removeBackground } from "@imgly/background-removal";
 
 type ProductId = "hoodie" | "keychain" | "phone" | "phonecase2" | "frame" | "bouquet";
+
+interface CanvasItem {
+  id: string;
+  emoji?: string;
+  img?: string;
+  x: number;
+  y: number;
+}
 
 const PRODUCTS: Record<ProductId, { label: string; emoji: string; basePrice: number; tagline: string }> = {
   hoodie:    { label: "Floral Hoodie",     emoji: "🌸", basePrice: 799,  tagline: "Pipe cleaner floral art + name" },
@@ -82,11 +92,20 @@ interface Props {
   defaultProduct?: ProductId;
 }
 
-export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
-  const [active, setActive] = useState<ProductId>(defaultProduct);
+export function ProductDesigner({ defaultProduct }: Props) {
+  const [active, setActive] = useState<ProductId | null>(defaultProduct ?? null);
+  const [productSelected, setProductSelected] = useState(!!defaultProduct);
+  const [zoom, setZoom] = useState(1);
   const [ordered, setOrdered] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const bgRemoveFileRef = useRef<HTMLInputElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const previewContainerRef = useRef<HTMLDivElement>(null);
   const [uploadedImg, setUploadedImg] = useState<string | null>(null);
+  const [canvasItems, setCanvasItems] = useState<CanvasItem[]>([]);
+  const [isRemovingBg, setIsRemovingBg] = useState(false);
+
+  const STICKERS = ["🌹", "🌸", "🌻", "💜", "✨", "🦋", "❤️", "⭐", "🎉", "🔥", "🎀", "🌿"];
 
   // Hoodie
   const [hoodieColor, setHoodieColor]   = useState("white");
@@ -132,6 +151,7 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
   const [msgText,      setMsgText]      = useState("");
 
   function calcPrice() {
+    if (!active) return 0;
     const b = PRODUCTS[active].basePrice;
     if (active === "hoodie") {
       return b + (premFloral ? 500 : 0) + (backDesign ? 200 : 0) + (hoodieName ? 150 : 0);
@@ -157,13 +177,53 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
     return b;
   }
 
-  const total = calcPrice();
+  const total = calcPrice() + (canvasItems.length * 20);
   const hColor = HOODIE_COLORS.find(c => c.id === hoodieColor)?.hex ?? "#f5f0eb";
+  const activeProduct = active ? PRODUCTS[active] : null;
 
   function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadedImg(URL.createObjectURL(file));
+  }
+
+  function addSticker(emoji: string) {
+    setCanvasItems(prev => [...prev, { id: Date.now().toString(), emoji, x: 0, y: 0 }]);
+  }
+
+  async function handleBgRemoveUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setIsRemovingBg(true);
+      const blob = await removeBackground(file);
+      const url = URL.createObjectURL(blob);
+      setCanvasItems(prev => [...prev, { id: Date.now().toString(), img: url, x: 0, y: 0 }]);
+    } catch (err) {
+      console.error("BG Removal Error", err);
+      alert("Failed to remove background. Please try again.");
+    } finally {
+      setIsRemovingBg(false);
+    }
+    if (bgRemoveFileRef.current) bgRemoveFileRef.current.value = "";
+  }
+
+  async function downloadDesign() {
+    if (!previewContainerRef.current) return;
+    try {
+      const dataUrl = await toPng(previewContainerRef.current, { cacheBust: true, pixelRatio: 2 });
+      const link = document.createElement("a");
+      link.download = `my-craftzone-design.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to download design.");
+    }
+  }
+
+  function removeSticker(id: string) {
+    setCanvasItems(prev => prev.filter(item => item.id !== id));
   }
 
   function reset() {
@@ -173,29 +233,78 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
     setPc2Text(""); setPc2Color("#f9dde5");
     setFName(""); setFDate(""); setFFlowers(false); setFGold(false);
     setFlowerCounts({}); setRibbon(false); setMsgCard(false); setMsgText("");
-    setUploadedImg(null); setOrdered(false);
+    setUploadedImg(null); setOrdered(false); setCanvasItems([]);
+    setZoom(1);
   }
 
   const productList = Object.entries(PRODUCTS) as [ProductId, typeof PRODUCTS[ProductId]][];
+
+  // ── Product Selection Screen ──
+  if (!productSelected || !active) {
+    return (
+      <section className="min-h-screen bg-[#fdf8f4] pt-24 pb-16">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-14">
+            <span style={{ fontFamily: "'DM Sans', sans-serif" }} className="inline-flex items-center gap-2 text-[#c47e8c] text-sm tracking-widest uppercase">
+              <span className="w-8 h-px bg-[#c47e8c]" />
+              Design Studio
+              <span className="w-8 h-px bg-[#c47e8c]" />
+            </span>
+            <h1 style={{ fontFamily: "'Playfair Display', serif", lineHeight: 1.2 }} className="text-5xl md:text-6xl text-[#3b2a2a] mt-5 mb-4">
+              What would you like<br/> to <em className="text-[#c47e8c] not-italic">create?</em>
+            </h1>
+            <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] max-w-lg mx-auto">
+              Pick a product below and we'll open the live customizer just for it.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+            {productList.map(([id, p]) => (
+              <motion.button
+                key={id}
+                onClick={() => { setActive(id); setProductSelected(true); setOrdered(false); reset(); }}
+                whileHover={{ y: -6, scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="group bg-white rounded-3xl p-8 border border-[rgba(180,140,140,0.15)] shadow-sm hover:shadow-xl hover:border-[#c47e8c]/40 transition-all duration-200 flex flex-col items-center gap-4 text-left cursor-pointer"
+              >
+                <div className="w-20 h-20 rounded-2xl bg-[#fdf8f4] group-hover:bg-[#f9dde5]/60 transition-colors flex items-center justify-center text-4xl">
+                  {p.emoji}
+                </div>
+                <div className="text-center">
+                  <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] text-lg mb-1">{p.label}</h3>
+                  <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-xs leading-relaxed">{p.tagline}</p>
+                </div>
+                <div className="mt-auto w-full flex items-center justify-between">
+                  <span style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#c47e8c] font-semibold">
+                    {p.basePrice === 0 ? "Custom" : `From ₹${p.basePrice}`}
+                  </span>
+                  <span className="w-8 h-8 rounded-full bg-[#c47e8c] text-white flex items-center justify-center text-sm group-hover:bg-[#b06a7a] transition-colors">→</span>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="designer" className="py-24 bg-[#fdf8f4]">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-12">
-          <span style={{ fontFamily: "'DM Sans', sans-serif" }} className="inline-flex items-center gap-2 text-[#c47e8c] text-sm tracking-widest uppercase">
-            <span className="w-8 h-px bg-[#c47e8c]" />
-            Live Customizer
-            <span className="w-8 h-px bg-[#c47e8c]" />
-          </span>
-          <h2 style={{ fontFamily: "'Playfair Display', serif", lineHeight: 1.25 }} className="text-4xl md:text-5xl text-[#3b2a2a] mt-4">
-            Make it <em className="text-[#c47e8c] not-italic">yours</em>
+          <button onClick={() => setProductSelected(false)} style={{ fontFamily: "'DM Sans', sans-serif" }} className="inline-flex items-center gap-2 text-[#c47e8c] text-sm tracking-widest uppercase mb-4 hover:opacity-70 transition-opacity">
+            ← Change Product
+          </button>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", lineHeight: 1.25 }} className="text-4xl md:text-5xl text-[#3b2a2a]">
+            Customize your <em className="text-[#c47e8c] not-italic">{activeProduct?.label}</em>
           </h2>
           <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] mt-3 max-w-md mx-auto text-sm">
             Every detail customized for you. Price updates live as you design.
           </p>
         </div>
 
-        {/* Product tabs */}
+        {/* Product tabs - now shown as small pills for switching */}
         <div className="flex flex-wrap justify-center gap-2 mb-10">
           {productList.map(([id, p]) => (
             <button key={id} onClick={() => { setActive(id); setOrdered(false); }}
@@ -216,6 +325,17 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
               <motion.div key={active} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }} className="flex flex-col gap-6">
+
+                <SectionCard title="🎨 Emoji Stickers">
+                  <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-xs mb-3">Click a sticker to add it to the canvas, then drag it to position!</p>
+                  <div className="flex flex-wrap gap-2">
+                    {STICKERS.map(emoji => (
+                      <button key={emoji} onClick={() => addSticker(emoji)} className="w-10 h-10 rounded-full bg-white border border-[rgba(180,140,140,0.2)] hover:border-[#c47e8c] shadow-sm flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95">
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                </SectionCard>
 
                 {/* ── Hoodie ── */}
                 {active === "hoodie" && (<>
@@ -452,24 +572,39 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
             <div className="bg-white rounded-3xl p-6 border border-[rgba(180,140,140,0.1)]">
               <div className="flex items-center justify-between mb-4">
                 <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a]">Live Preview</h3>
-                <button onClick={reset} className="text-[#c9a8b0] hover:text-[#c47e8c] transition-colors text-xs flex items-center gap-1" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-                  <RotateCcw size={13} /> Reset
-                </button>
+                <div className="flex items-center gap-3">
+                  <button onClick={downloadDesign} className="text-[#c47e8c] hover:text-[#b06a7a] transition-colors text-xs flex items-center gap-1 font-medium bg-[#f9dde5]/50 px-3 py-1.5 rounded-full" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                    <Download size={13} /> Download
+                  </button>
+                  <button onClick={reset} className="text-[#c9a8b0] hover:text-[#c47e8c] transition-colors text-xs flex items-center gap-1" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+                    <RotateCcw size={13} /> Reset
+                  </button>
+                </div>
               </div>
-              <AnimatePresence mode="wait">
-                <motion.div key={active} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                  <Preview
-                    active={active} hoodieColor={hoodieColor} hColor={hColor} hoodieName={hoodieName}
-                    nameStyle={nameStyle} floralStyle={floralStyle} floralPos={floralPos} premFloral={premFloral} backDesign={backDesign}
-                    kShape={kShape} kInitials={kInitials} kGold={kGold}
-                    pShape={pShape} pInit={pInit} pGold={pGold} pPrem={pPrem}
-                    pc2Color={pc2Color} pc2Style={pc2Style} pc2Text={pc2Text}
-                    fName={fName} fDate={fDate} fFlowers={fFlowers} fGold={fGold} fSize={fSize}
-                    flowerCounts={flowerCounts} wrapping={wrapping} ribbon={ribbon}
-                    uploadedImg={uploadedImg}
-                  />
-                </motion.div>
-              </AnimatePresence>
+
+              {/* Zoom Controls */}
+              <div className="flex items-center justify-center gap-3 mb-3">
+                <button onClick={() => setZoom(z => Math.max(0.5, parseFloat((z - 0.1).toFixed(1))))} className="w-7 h-7 rounded-full bg-[#fdf8f4] border border-[rgba(180,140,140,0.2)] flex items-center justify-center text-[#9a7e7e] hover:border-[#c47e8c] hover:text-[#c47e8c] transition-all text-base font-bold">−</button>
+                <span style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-xs w-10 text-center">{Math.round(zoom * 100)}%</span>
+                <button onClick={() => setZoom(z => Math.min(2, parseFloat((z + 0.1).toFixed(1))))} className="w-7 h-7 rounded-full bg-[#fdf8f4] border border-[rgba(180,140,140,0.2)] flex items-center justify-center text-[#9a7e7e] hover:border-[#c47e8c] hover:text-[#c47e8c] transition-all text-base font-bold">+</button>
+              </div>
+              <div style={{ transform: `scale(${zoom})`, transformOrigin: "top center", transition: "transform 0.2s ease", overflow: "visible" }}>
+                <AnimatePresence mode="wait">
+                  <motion.div ref={previewContainerRef} key={active} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="bg-white rounded-2xl overflow-hidden p-2">
+                    <Preview
+                      active={active} hoodieColor={hoodieColor} hColor={hColor} hoodieName={hoodieName}
+                      nameStyle={nameStyle} floralStyle={floralStyle} floralPos={floralPos} premFloral={premFloral} backDesign={backDesign}
+                      kShape={kShape} kInitials={kInitials} kGold={kGold}
+                      pShape={pShape} pInit={pInit} pGold={pGold} pPrem={pPrem}
+                      pc2Color={pc2Color} pc2Style={pc2Style} pc2Text={pc2Text}
+                      fName={fName} fDate={fDate} fFlowers={fFlowers} fGold={fGold} fSize={fSize}
+                      flowerCounts={flowerCounts} wrapping={wrapping} ribbon={ribbon}
+                      uploadedImg={uploadedImg}
+                      canvasRef={canvasRef} canvasItems={canvasItems} removeSticker={removeSticker}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Pricing */}
@@ -480,7 +615,7 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
                 kGold={kGold} kPremium={kPremium} kExtra={kExtra}
                 pGold={pGold} pPrem={pPrem} uploadedImg={uploadedImg}
                 pc2Text={pc2Text}
-                fSize={fSize} fFlowers={fFlowers} fGold={fGold} />
+                fSize={fSize} fFlowers={fFlowers} fGold={fGold} canvasItems={canvasItems} />
 
               <div className="border-t border-[rgba(180,140,140,0.12)] pt-4 mt-3 flex items-center justify-between mb-5">
                 <span style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a]">Total</span>
@@ -512,6 +647,49 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
         </div>
       </div>
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+
+      {/* Added length: How It Works & Guarantee */}
+      <div className="max-w-7xl mx-auto px-6 mt-32 border-t border-[rgba(180,140,140,0.15)] pt-20">
+        <div className="text-center mb-16">
+          <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-3xl text-[#3b2a2a] mb-4">
+            How your custom piece comes to life
+          </h2>
+          <p className="text-[#9a7e7e] text-sm max-w-lg mx-auto">From your imagination to our studio, every step is handled with care and precision.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+          <div className="hidden md:block absolute top-12 left-1/8 right-1/8 h-0.5 bg-[rgba(180,140,140,0.15)] z-0"></div>
+          
+          {[
+            { step: "01", title: "You Design", desc: "Use our interactive studio to perfect every detail.", icon: "🎨" },
+            { step: "02", title: "We Review", desc: "Our artisans verify the design for feasibility.", icon: "👀" },
+            { step: "03", title: "Handcrafting", desc: "Poured, pressed, or painted by hand.", icon: "✨" },
+            { step: "04", title: "Delivery", desc: "Securely packed and shipped to your door.", icon: "📦" }
+          ].map((item, idx) => (
+            <div key={idx} className="relative z-10 text-center flex flex-col items-center">
+              <div className="w-24 h-24 bg-white rounded-full border border-[rgba(180,140,140,0.2)] shadow-lg flex items-center justify-center text-4xl mb-6 relative">
+                {item.icon}
+                <div className="absolute -top-2 -right-2 w-8 h-8 bg-[#c47e8c] text-white rounded-full flex items-center justify-center text-xs font-bold border-2 border-[#fdf8f4]">
+                  {item.step}
+                </div>
+              </div>
+              <h3 className="font-bold text-[#3b2a2a] text-lg mb-2">{item.title}</h3>
+              <p className="text-[#9a7e7e] text-sm px-4">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-24 mb-10 bg-white rounded-3xl p-10 md:p-16 border border-[rgba(180,140,140,0.15)] text-center max-w-4xl mx-auto shadow-xl">
+          <span className="text-4xl mb-6 block">💖</span>
+          <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-3xl text-[#3b2a2a] mb-6">
+            The 100% Happiness Guarantee
+          </h2>
+          <p className="text-[#9a7e7e] max-w-2xl mx-auto leading-relaxed">
+            Because each piece is made to order, we pour our heart into getting it exactly right. If your custom artwork doesn't bring a smile to your face, let us know within 14 days and we'll work with you to make it perfect. Your satisfaction is our highest priority.
+          </p>
+        </div>
+      </div>
+
     </section>
   );
 }
@@ -520,8 +698,9 @@ export function ProductDesigner({ defaultProduct = "hoodie" }: Props) {
 function Preview({ active, hoodieColor, hColor, hoodieName, nameStyle, floralStyle, floralPos, premFloral, backDesign,
   kShape, kInitials, kGold, pShape, pInit, pGold, pPrem,
   pc2Color, pc2Style, pc2Text, fName, fDate, fFlowers, fGold, fSize,
-  flowerCounts, wrapping, ribbon, uploadedImg }: any) {
+  flowerCounts, wrapping, ribbon, uploadedImg, canvasRef, canvasItems, removeSticker }: any) {
 
+  const constraintsRef = useRef<HTMLDivElement>(null);
   const wBg = WRAPPINGS.find(w => w.id === wrapping)?.bg ?? "#d4b896";
   const floralEmojis: Record<string, string> = { roses: "🌹", mixed: "🌸", sunflower: "🌻" };
   const shapeEmoji: Record<string, string> = { round: "🔵", heart: "❤️", square: "⬜", star: "⭐", butterfly: "🦋" };
@@ -530,11 +709,13 @@ function Preview({ active, hoodieColor, hColor, hoodieName, nameStyle, floralSty
 
   const base = "w-full h-52 rounded-2xl flex items-center justify-center relative overflow-hidden";
 
+  let baseRender = null;
+
   if (active === "hoodie") {
     const textCol = hoodieColor === "black" ? "#f9dde5" : "#3b2a2a";
-    return (
-      <div className={base} style={{ backgroundColor: hColor }}>
-        <div className="flex flex-col items-center gap-2 px-4">
+    baseRender = (
+      <div ref={constraintsRef} className={base} style={{ backgroundColor: hColor }}>
+        <motion.div drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.05 }} className="flex flex-col items-center gap-2 px-4 cursor-grab active:cursor-grabbing">
           {floralPos === "chest" && <span className="text-2xl">{floralEmojis[floralStyle] ?? "🌸"}</span>}
           {hoodieName ? (
             <p className="text-center" style={{ fontFamily: nameStyle === "cursive" ? "cursive" : nameStyle === "serif" ? "'Playfair Display', serif" : "'DM Sans', sans-serif", color: textCol, fontSize: "20px" }}>
@@ -544,18 +725,17 @@ function Preview({ active, hoodieColor, hColor, hoodieName, nameStyle, floralSty
           {floralPos === "sleeve" && <span className="text-sm" style={{ color: textCol }}>↖ sleeve</span>}
           {premFloral && <div className="flex gap-0.5 text-sm">🌹🌸🌷🌼</div>}
           {backDesign && <span className="text-xs opacity-60" style={{ color: textCol, fontFamily: "'DM Sans', sans-serif" }}>+ back design</span>}
-        </div>
+        </motion.div>
         <div className="absolute top-3 right-3 text-xs px-2 py-1 rounded-full bg-white/60" style={{ fontFamily: "'DM Sans', sans-serif", color: "#9a7e7e" }}>
           {HOODIE_COLORS.find(c => c.id === hoodieColor)?.label}
         </div>
+        <span className="absolute bottom-2 text-[10px] text-black/30 bg-white/50 px-2 py-1 rounded-full pointer-events-none">Drag elements to move</span>
       </div>
     );
-  }
-
-  if (active === "keychain") {
-    return (
-      <div className={base} style={{ background: "linear-gradient(135deg, #f9dde5 0%, #e8d5f0 100%)" }}>
-        <div className="flex flex-col items-center gap-2">
+  } else if (active === "keychain") {
+    baseRender = (
+      <div ref={constraintsRef} className={base} style={{ background: "linear-gradient(135deg, #f9dde5 0%, #e8d5f0 100%)" }}>
+        <motion.div drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.1 }} className="flex flex-col items-center gap-2 cursor-grab active:cursor-grabbing">
           <span className="text-6xl">{shapeEmoji[kShape] ?? "🔵"}</span>
           {kInitials && <span style={{ fontFamily: "'Playfair Display', serif", letterSpacing: "0.2em" }} className="text-[#3b2a2a] text-lg">{kInitials}</span>}
           <div className="flex gap-1 text-sm">
@@ -563,72 +743,91 @@ function Preview({ active, hoodieColor, hColor, hoodieName, nameStyle, floralSty
             <span>🌸</span>
             <span>🌼</span>
           </div>
-        </div>
+        </motion.div>
         <div className="absolute bottom-3 right-3 w-4 h-10 border-2 border-[#9a7e7e] rounded-full opacity-40" />
+        <span className="absolute bottom-2 text-[10px] text-black/30 bg-white/50 px-2 py-1 rounded-full pointer-events-none">Drag elements to move</span>
       </div>
     );
-  }
-
-  if (active === "phone") {
-    return (
-      <div className={base} style={{ background: "linear-gradient(135deg, #fdf8f4, #f9dde5)" }}>
-        <div className="w-24 h-44 rounded-2xl border-4 border-[#3b2a2a] flex flex-col items-center justify-center gap-2 shadow-lg overflow-hidden" style={{ background: "linear-gradient(135deg, #f9dde5, #e8d5f0)" }}>
+  } else if (active === "phone") {
+    baseRender = (
+      <div ref={constraintsRef} className={base} style={{ background: "linear-gradient(135deg, #fdf8f4, #f9dde5)" }}>
+        <motion.div drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.05 }} className="w-24 h-44 rounded-2xl border-4 border-[#3b2a2a] flex flex-col items-center justify-center gap-2 shadow-lg overflow-hidden cursor-grab active:cursor-grabbing" style={{ background: "linear-gradient(135deg, #f9dde5, #e8d5f0)" }}>
           <span className="text-3xl">{shapeEmoji[pShape] ?? "🔵"}</span>
           {pGold && <span className="text-sm">✨</span>}
           {pPrem && <div className="flex gap-0.5"><span>🌸</span><span>🌼</span></div>}
           {pInit && <span style={{ fontFamily: "'Playfair Display', serif", letterSpacing: "0.15em" }} className="text-[#3b2a2a] text-sm">{pInit}</span>}
-        </div>
+        </motion.div>
+        <span className="absolute bottom-2 text-[10px] text-black/30 bg-white/50 px-2 py-1 rounded-full pointer-events-none">Drag elements to move</span>
       </div>
     );
-  }
-
-  if (active === "phonecase2") {
-    return (
-      <div className={base} style={{ background: "#fdf8f4" }}>
-        <div className="w-24 h-44 rounded-2xl border-4 border-[#3b2a2a] flex flex-col items-center justify-center gap-2 shadow-lg" style={{ backgroundColor: pc2Color }}>
+  } else if (active === "phonecase2") {
+    baseRender = (
+      <div ref={constraintsRef} className={base} style={{ background: "#fdf8f4" }}>
+        <motion.div drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.05 }} className="w-24 h-44 rounded-2xl border-4 border-[#3b2a2a] flex flex-col items-center justify-center gap-2 shadow-lg cursor-grab active:cursor-grabbing" style={{ backgroundColor: pc2Color }}>
           <span className="text-3xl">{styleEmojis[pc2Style] ?? "🌸"}</span>
           {pc2Text && <span style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[9px] text-[#3b2a2a] text-center px-1">{pc2Text}</span>}
-        </div>
+        </motion.div>
+        <span className="absolute bottom-2 text-[10px] text-black/30 bg-white/50 px-2 py-1 rounded-full pointer-events-none">Drag elements to move</span>
       </div>
     );
-  }
-
-  if (active === "frame") {
+  } else if (active === "frame") {
     const sizeMap: Record<string, string> = { a5: "w-32 h-40", a4: "w-36 h-44", a3: "w-40 h-48" };
-    return (
-      <div className={base} style={{ background: "#fff9f6" }}>
-        <div className={`${sizeMap[fSize] ?? "w-32 h-40"} border-4 border-[#d4b896] rounded-lg flex flex-col items-center justify-center gap-1.5 relative bg-white shadow-lg`}>
-          {fFlowers && <div className="absolute -top-3 text-lg">🌸🌼🌷</div>}
+    baseRender = (
+      <div ref={constraintsRef} className={base} style={{ background: "#fff9f6" }}>
+        <motion.div drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.05 }} className={`${sizeMap[fSize] ?? "w-32 h-40"} border-4 border-[#d4b896] rounded-lg flex flex-col items-center justify-center gap-1.5 relative bg-white shadow-lg cursor-grab active:cursor-grabbing`}>
+          {fFlowers && <motion.div drag dragConstraints={constraintsRef} whileDrag={{ scale: 1.2 }} className="absolute -top-3 text-lg cursor-grab active:cursor-grabbing z-10">🌸🌼🌷</motion.div>}
           {uploadedImg
-            ? <img src={uploadedImg} alt="frame" className="w-full h-full object-cover rounded" />
+            ? <img src={uploadedImg} alt="frame" className="w-full h-full object-cover rounded pointer-events-none" />
             : <span className="text-4xl opacity-20">📷</span>
           }
-          {fName && <p style={{ fontFamily: "'Playfair Display', serif", color: "#3b2a2a", fontSize: fName.length > 15 ? "10px" : "14px" }} className="text-center px-2">{fName}</p>}
-          {fDate && <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[9px] text-[#9a7e7e]">{fDate}</p>}
-          {fGold && <span className="text-xs">✨</span>}
-          {fFlowers && <div className="absolute -bottom-3 text-lg">🌹🌸🌻</div>}
-        </div>
+          {fName && <p style={{ fontFamily: "'Playfair Display', serif", color: "#3b2a2a", fontSize: fName.length > 15 ? "10px" : "14px" }} className="text-center px-2 pointer-events-none">{fName}</p>}
+          {fDate && <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[9px] text-[#9a7e7e] pointer-events-none">{fDate}</p>}
+          {fGold && <span className="text-xs pointer-events-none">✨</span>}
+          {fFlowers && <motion.div drag dragConstraints={constraintsRef} whileDrag={{ scale: 1.2 }} className="absolute -bottom-3 text-lg cursor-grab active:cursor-grabbing z-10">🌹🌸🌻</motion.div>}
+        </motion.div>
+        <span className="absolute bottom-2 text-[10px] text-black/30 bg-white/50 px-2 py-1 rounded-full pointer-events-none">Drag elements to move</span>
       </div>
     );
-  }
-
-  if (active === "bouquet") {
-    return (
-      <div className={base} style={{ backgroundColor: wBg + "50" }}>
+  } else if (active === "bouquet") {
+    baseRender = (
+      <div ref={constraintsRef} className={base} style={{ backgroundColor: wBg + "50" }}>
         <div className="flex flex-wrap gap-1 justify-center max-w-36 px-4">
           {totalFlowers === 0
             ? <span className="text-5xl opacity-20">💐</span>
             : FLOWERS.flatMap(f => Array.from({ length: flowerCounts[f.id] || 0 }).map((_, i) => (
-                <motion.span key={`${f.id}-${i}`} initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-2xl">{f.emoji}</motion.span>
+                <motion.span drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.5, zIndex: 10 }} key={`${f.id}-${i}`} initial={{ scale: 0 }} animate={{ scale: 1 }} className="text-2xl cursor-grab active:cursor-grabbing relative">{f.emoji}</motion.span>
               )))
           }
         </div>
-        {ribbon && <span className="absolute bottom-3 text-2xl">🎀</span>}
+        {ribbon && <motion.span drag dragConstraints={constraintsRef} dragElastic={0.2} whileDrag={{ scale: 1.2 }} className="absolute bottom-3 text-2xl cursor-grab active:cursor-grabbing">🎀</motion.span>}
+        <span className="absolute bottom-2 text-[10px] text-black/30 bg-white/50 px-2 py-1 rounded-full pointer-events-none">Drag elements to move</span>
       </div>
     );
   }
 
-  return null;
+  // A helper function to render canvas elements over any product
+  return (
+    <div ref={canvasRef} className="relative w-full h-full flex flex-col items-center justify-center">
+      {baseRender}
+      {canvasItems.map((item: CanvasItem) => (
+        <motion.div
+          key={item.id}
+          drag
+          dragConstraints={canvasRef}
+          dragElastic={0}
+          dragMomentum={false}
+          className="absolute z-50 cursor-grab active:cursor-grabbing group flex flex-col items-center justify-center"
+        >
+          {item.emoji ? (
+            <span className="text-3xl">{item.emoji}</span>
+          ) : (
+            <img src={item.img} alt="custom" className="w-24 h-auto pointer-events-none rounded-md" />
+          )}
+          <button onClick={() => removeSticker(item.id)} className="absolute -top-3 -right-3 w-5 h-5 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-md z-10">✕</button>
+        </motion.div>
+      ))}
+    </div>
+  );
 }
 
 // ── Price summary ──────────────────────────────────────────────────────────────
@@ -637,7 +836,7 @@ function PriceSummary({ active, flowerCounts, wrapping, ribbon, msgCard,
   kGold, kPremium, kExtra,
   pGold, pPrem, uploadedImg,
   pc2Text,
-  fSize, fFlowers, fGold }: any) {
+  fSize, fFlowers, fGold, canvasItems }: any) {
 
   const base = PRODUCTS[active as ProductId].basePrice;
   const lines: { label: string; amount: number }[] = [];
@@ -675,6 +874,10 @@ function PriceSummary({ active, flowerCounts, wrapping, ribbon, msgCard,
       if (fFlowers) lines.push({ label: "🌸 Pressed Flower Border", amount: 150 });
       if (fGold) lines.push({ label: "✨ Gold Accents", amount: 200 });
     }
+  }
+  
+  if (canvasItems && canvasItems.length > 0) {
+    lines.push({ label: `🎨 Custom Stickers ×${canvasItems.length}`, amount: canvasItems.length * 20 });
   }
 
   if (lines.length === 0) return (

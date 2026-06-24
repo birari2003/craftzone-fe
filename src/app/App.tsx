@@ -12,11 +12,17 @@ import { Footer } from "./components/Footer";
 import { Login } from "./components/Login";
 import { Register } from "./components/Register";
 import { AdminRegister } from "./components/AdminRegister";
+import { About } from "./components/About";
+import { Cart } from "./components/Cart";
+import { Profile } from "./components/Profile";
+import { Contact } from "./components/Contact";
+import { Blog } from "./components/Blog";
+import { Gallery } from "./components/Gallery";
 
 type ProductId = "hoodie" | "keychain" | "phone" | "phonecase2" | "frame" | "bouquet";
 
 export default function App() {
-  const [page, setPage] = useState<"home" | "shop" | "login" | "register" | "admin-register">("home");
+  const [page, setPage] = useState<string>("home");
   const [designerProduct, setDesignerProduct] = useState<ProductId>("hoodie");
 
   function handleCustomize(id: string) {
@@ -31,8 +37,8 @@ export default function App() {
       floral: "bouquet",
     };
     setDesignerProduct(mappedId[validId] ?? "hoodie");
-    setPage("home");
-    setTimeout(() => document.getElementById("designer")?.scrollIntoView({ behavior: "smooth" }), 100);
+    setPage("designer");
+    window.scrollTo(0, 0);
   }
 
   return (
@@ -47,19 +53,32 @@ export default function App() {
         <Register onNavigate={setPage} />
       ) : page === "admin-register" ? (
         <AdminRegister onNavigate={setPage} />
+      ) : page === "about" ? (
+        <About onNavigate={setPage} />
+      ) : page === "cart" ? (
+        <Cart onNavigate={setPage} />
+      ) : page === "profile" ? (
+        <Profile onNavigate={setPage} />
+      ) : page === "designer" ? (
+        <ProductDesigner defaultProduct={designerProduct} />
+      ) : page === "contact" ? (
+        <Contact />
+      ) : page === "blog" ? (
+        <Blog />
+      ) : page === "gallery" ? (
+        <Gallery />
       ) : (
         <>
           <Hero onShop={() => setPage("shop")} />
           <Features />
           <Products onCustomize={handleCustomize} onViewAll={() => setPage("shop")} />
           <HowItWorks />
-          <ProductDesigner defaultProduct={designerProduct} />
           <Testimonials />
           <CTA onShop={() => setPage("shop")} />
         </>
       )}
 
-      <Footer onShop={() => setPage("shop")} />
+      <Footer onShop={() => setPage("shop")} setPage={setPage} />
     </div>
   );
 }

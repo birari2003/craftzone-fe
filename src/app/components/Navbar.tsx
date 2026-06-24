@@ -12,14 +12,13 @@ export function Navbar({ page, setPage }: Props) {
   const links = [
     { label: "Home",     action: () => setPage("home") },
     { label: "Shop",     action: () => setPage("shop") },
-    { label: "Designer", action: () => setPage("home"), hash: "#designer" },
-    { label: "About",    action: () => {} },
+    { label: "Designer", action: () => { setPage("designer"); window.scrollTo(0, 0); } },
+    { label: "About",    action: () => setPage("about") },
   ];
 
   function handleLink(l: typeof links[0]) {
     l.action();
     setOpen(false);
-    if (l.hash) setTimeout(() => { document.querySelector(l.hash!)?.scrollIntoView({ behavior: "smooth" }); }, 100);
   }
 
   return (
@@ -33,7 +32,7 @@ export function Navbar({ page, setPage }: Props) {
         <div className="hidden md:flex items-center gap-8 text-sm text-[#9a7e7e]">
           {links.map((l) => (
             <button key={l.label} onClick={() => handleLink(l)}
-              className={`hover:text-[#c47e8c] transition-colors duration-200 ${page === (l.label === "Shop" ? "shop" : "home") && l.label !== "Designer" && l.label !== "About" ? "text-[#c47e8c]" : ""}`}>
+              className={`hover:text-[#c47e8c] transition-colors duration-200 ${page === (l.label.toLowerCase()) ? "text-[#c47e8c]" : ""}`}>
               {l.label}
             </button>
           ))}
@@ -48,7 +47,7 @@ export function Navbar({ page, setPage }: Props) {
             className={`text-sm text-[#9a7e7e] hover:text-[#c47e8c] font-medium transition-colors ${page === "login" || page === "register" || page === "admin-register" ? "text-[#c47e8c]" : ""}`}>
             Sign In
           </button>
-          <button onClick={() => { setPage("home"); setTimeout(() => document.getElementById("designer")?.scrollIntoView({ behavior: "smooth" }), 100); }}
+          <button onClick={() => { setPage("designer"); window.scrollTo(0, 0); }}
             className="px-5 py-2 bg-[#c47e8c] text-white rounded-full text-sm hover:bg-[#b06a7a] transition-colors duration-200">
             Start Designing
           </button>
@@ -68,7 +67,7 @@ export function Navbar({ page, setPage }: Props) {
             className="w-full text-center px-5 py-2.5 border border-[#c47e8c] text-[#c47e8c] rounded-full hover:bg-[#c47e8c] hover:text-white transition-colors">
             Sign In
           </button>
-          <button onClick={() => { setPage("home"); setOpen(false); setTimeout(() => document.getElementById("designer")?.scrollIntoView({ behavior: "smooth" }), 100); }}
+          <button onClick={() => { setPage("designer"); setOpen(false); window.scrollTo(0, 0); }}
             className="w-full text-center px-5 py-2.5 bg-[#c47e8c] text-white rounded-full hover:bg-[#b06a7a] transition-colors">
             Start Designing
           </button>

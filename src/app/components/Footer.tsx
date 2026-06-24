@@ -1,6 +1,9 @@
-interface Props { onShop: () => void }
+interface Props { 
+  onShop: () => void;
+  setPage?: (page: string) => void;
+}
 
-export function Footer({ onShop }: Props) {
+export function Footer({ onShop, setPage }: Props) {
   return (
     <footer className="bg-[#fdf8f4] border-t border-[rgba(180,140,140,0.15)] py-12">
       <div className="max-w-7xl mx-auto px-6">
@@ -31,22 +34,42 @@ export function Footer({ onShop }: Props) {
           <div>
             <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Company</h4>
             <ul className="flex flex-col gap-2">
-              {["About Us", "Our Story", "Gallery", "Contact", "Blog"].map(item => (
-                <li key={item}>
-                  <a href="#" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors">{item}</a>
-                </li>
-              ))}
+              <li>
+                <button onClick={() => { setPage?.("about"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">About Us</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("about"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Our Story</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("gallery"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Gallery</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Contact</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("blog"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Blog</button>
+              </li>
             </ul>
           </div>
 
           <div>
             <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Support</h4>
             <ul className="flex flex-col gap-2">
-              {["Shipping Info", "Custom Orders", "Returns", "Track Order", "FAQ"].map(item => (
-                <li key={item}>
-                  <a href="#" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors">{item}</a>
-                </li>
-              ))}
+              <li>
+                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Shipping Info</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("designer"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Custom Orders</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Returns</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("profile"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Track Order</button>
+              </li>
+              <li>
+                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">FAQ</button>
+              </li>
             </ul>
           </div>
         </div>
