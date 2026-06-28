@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { loginCustomer, setToken, getUser } from "../../service/authService";
 
 interface Props {
   onNavigate: (page: "home" | "shop" | "login" | "register" | "admin-register") => void;
@@ -17,18 +18,19 @@ export function Login({ onNavigate }: Props) {
     setError(null);
     setSuccess(null);
 
-    // Mock Login action
-    setTimeout(() => {
+    try {
+      const resp = await loginCustomer(email, password);
+      setToken(resp.token);
+      localStorage.setItem('craftzone_user', JSON.stringify(resp.user));
+      setSuccess(`Welcome back, ${resp.user.name}!`);
+      setTimeout(() => {
+        onNavigate("home");
+      }, 1500);
+    } catch (err: any) {
+      setError(err.message || "Login failed");
+    } finally {
       setLoading(false);
-      if (email && password) {
-        setSuccess("Logged in successfully! Redirecting...");
-        setTimeout(() => {
-          onNavigate("home");
-        }, 1500);
-      } else {
-        setError("Please enter email and password");
-      }
-    }, 1000);
+    }
   };
 
   return (
