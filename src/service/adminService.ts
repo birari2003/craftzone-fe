@@ -1,20 +1,61 @@
-import { BASE_URL } from '../utils/urls';
+import { API_URLS } from '../utils/urls';
+import {
+  apiRequest,
+  DEFAULT_ADMIN_AUTH_TOKEN,
+  DEFAULT_SUPER_ADMIN_AUTH_TOKEN,
+} from './apiClient';
 
-export async function registerAdmin(data: any) {
-  // Attaching simulated superadmin bearer token because backend POST /api/admins is protected
-  const response = await fetch(`${BASE_URL}/admins`, {
+export interface Admin {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+  roleId?: number;
+  role?: {
+    id: number;
+    name: 'admin' | 'super admin';
+  };
+}
+
+export interface AdminPayload {
+  name: string;
+  email: string;
+  phone?: string;
+  password?: string;
+  roleId: number;
+}
+
+export async function fetchAdmins(token = DEFAULT_ADMIN_AUTH_TOKEN): Promise<Admin[]> {
+  return apiRequest<Admin[]>(API_URLS.admins, { token });
+}
+
+export async function fetchAdminById(id: string | number, token = DEFAULT_ADMIN_AUTH_TOKEN): Promise<Admin> {
+  return apiRequest<Admin>(API_URLS.adminById(id), { token });
+}
+
+export async function registerAdmin(data: AdminPayload): Promise<Admin> {
+  return apiRequest<Admin>(API_URLS.admins, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer superadmin-token'
-    },
-    body: JSON.stringify(data),
+    token: DEFAULT_SUPER_ADMIN_AUTH_TOKEN,
+    body: data,
   });
+}
 
-  if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err.error || 'Failed to register admin/seller');
-  }
+export async function updateAdmin(
+  id: string | number,
+  data: Partial<AdminPayload>,
+  token = DEFAULT_ADMIN_AUTH_TOKEN,
+): Promise<Admin> {
+  return apiRequest<Admin>(API_URLS.adminById(id), {
+    method: 'PUT',
+    token,
+    body: data,
+  });
+}
 
-  return await response.json();
+export async function deleteAdmin(id: string | number, token = DEFAULT_SUPER_ADMIN_AUTH_TOKEN): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>(API_URLS.adminById(id), {
+    method: 'DELETE',
+    token,
+  });
 }

@@ -1,18 +1,51 @@
-import { BASE_URL } from '../utils/urls';
+import { API_URLS } from '../utils/urls';
+import { apiRequest, DEFAULT_ADMIN_AUTH_TOKEN } from './apiClient';
 
-export async function registerCustomer(data: any) {
-  const response = await fetch(`${BASE_URL}/customers`, {
+export interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+}
+
+export interface CustomerPayload {
+  name: string;
+  email: string;
+  phone?: string;
+  password?: string;
+}
+
+export async function registerCustomer(data: CustomerPayload): Promise<Customer> {
+  return apiRequest<Customer>(API_URLS.customers, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
+    token: null,
+    body: data,
   });
+}
 
-  if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err.error || 'Failed to register customer');
-  }
+export async function fetchCustomers(token = DEFAULT_ADMIN_AUTH_TOKEN): Promise<Customer[]> {
+  return apiRequest<Customer[]>(API_URLS.customers, { token });
+}
 
-  return await response.json();
+export async function fetchCustomerById(id: string | number, token = DEFAULT_ADMIN_AUTH_TOKEN): Promise<Customer> {
+  return apiRequest<Customer>(API_URLS.customerById(id), { token });
+}
+
+export async function updateCustomer(
+  id: string | number,
+  data: Partial<CustomerPayload>,
+  token = DEFAULT_ADMIN_AUTH_TOKEN,
+): Promise<Customer> {
+  return apiRequest<Customer>(API_URLS.customerById(id), {
+    method: 'PUT',
+    token,
+    body: data,
+  });
+}
+
+export async function deleteCustomer(id: string | number, token = DEFAULT_ADMIN_AUTH_TOKEN): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>(API_URLS.customerById(id), {
+    method: 'DELETE',
+    token,
+  });
 }

@@ -1,5 +1,5 @@
-import { BASE_URL } from '../utils/urls';
-import { getToken } from './authService';
+import { API_URLS } from '../utils/urls';
+import { apiRequest, isMissingEndpointError } from './apiClient';
 
 export interface Product {
   id: string;
@@ -21,22 +21,28 @@ export interface Category {
 }
 
 export async function fetchProducts(): Promise<Product[]> {
-  // TODO: Replace with actual backend endpoint
-  // const response = await fetch(`${BASE_URL}/products`, {
-  //   headers: { 'Authorization': `Bearer ${getToken()}` },
-  // });
-  // if (!response.ok) throw new Error('Failed to fetch products');
-  // return await response.json();
-
-  return [];
+  try {
+    return await apiRequest<Product[]>(API_URLS.products);
+  } catch (error) {
+    if (isMissingEndpointError(error)) return [];
+    throw error;
+  }
 }
 
 export async function fetchProductById(id: string): Promise<Product | null> {
-  // TODO: Replace with actual backend endpoint
-  return null;
+  try {
+    return await apiRequest<Product>(API_URLS.productById(id));
+  } catch (error) {
+    if (isMissingEndpointError(error)) return null;
+    throw error;
+  }
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  // TODO: Replace with actual backend endpoint
-  return [];
+  try {
+    return await apiRequest<Category[]>(API_URLS.categories);
+  } catch (error) {
+    if (isMissingEndpointError(error)) return [];
+    throw error;
+  }
 }

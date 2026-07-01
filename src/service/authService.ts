@@ -1,5 +1,3 @@
-import { BASE_URL } from '../utils/urls';
-
 export interface LoginResponse {
   token: string;
   user: {
@@ -34,7 +32,7 @@ export function isAuthenticated(): boolean {
 
 export async function loginCustomer(email: string, password: string): Promise<LoginResponse> {
   // TODO: Replace with actual backend login endpoint when available
-  // const response = await fetch(`${BASE_URL}/auth/login`, {
+  // const response = await apiRequest<LoginResponse>(API_URLS.login, {
   //   method: 'POST',
   //   headers: { 'Content-Type': 'application/json' },
   //   body: JSON.stringify({ email, password, role: 'customer' }),

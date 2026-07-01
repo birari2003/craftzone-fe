@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Link } from "react-router-dom";
 
 const steps = [
   { num: "01", emoji: "🛍️", title: "Select a Product", desc: "Choose from Floral Bouquet, Resin Art, Hoodie, Phone Case, or Name Frame." },
@@ -62,13 +63,13 @@ export function HowItWorks() {
         </div>
 
         <div className="text-center mt-12">
-          <a
-            href="#designer"
+          <Link
+            to="/designer"
             className="inline-block px-8 py-4 bg-[#c47e8c] text-white rounded-full hover:bg-[#b06a7a] transition-colors duration-200 shadow-lg shadow-[#c47e8c]/20"
             style={{ fontFamily: "'DM Sans', sans-serif" }}
           >
             Open the Designer →
-          </a>
+          </Link>
         </div>
       </div>
     </section>

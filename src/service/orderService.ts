@@ -1,5 +1,5 @@
-import { BASE_URL } from '../utils/urls';
-import { getToken } from './authService';
+import { API_URLS } from '../utils/urls';
+import { apiRequest, isMissingEndpointError } from './apiClient';
 
 export interface Order {
   id: string;
@@ -16,17 +16,17 @@ export interface OrderItem {
 }
 
 export async function fetchOrders(): Promise<Order[]> {
-  // TODO: Replace with actual backend endpoint
-  // const response = await fetch(`${BASE_URL}/orders`, {
-  //   headers: { 'Authorization': `Bearer ${getToken()}` },
-  // });
-  // if (!response.ok) throw new Error('Failed to fetch orders');
-  // return await response.json();
-
-  return [];
+  try {
+    return await apiRequest<Order[]>(API_URLS.orders);
+  } catch (error) {
+    if (isMissingEndpointError(error)) return [];
+    throw error;
+  }
 }
 
 export async function placeOrder(items: { productId: string; qty: number; customization?: any }[]): Promise<Order> {
-  // TODO: Replace with actual backend endpoint
-  throw new Error('Orders not yet implemented on backend');
+  return apiRequest<Order>(API_URLS.orders, {
+    method: 'POST',
+    body: { items },
+  });
 }

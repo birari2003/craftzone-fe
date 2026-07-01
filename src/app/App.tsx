@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Features } from "./components/Features";
@@ -21,64 +22,93 @@ import { Gallery } from "./components/Gallery";
 
 type ProductId = "hoodie" | "keychain" | "phone" | "phonecase2" | "frame" | "bouquet";
 
+const pagePaths: Record<string, string> = {
+  home: "/",
+  shop: "/shop",
+  login: "/login",
+  register: "/register",
+  "admin-register": "/admin-register",
+  about: "/about",
+  cart: "/cart",
+  profile: "/profile",
+  designer: "/designer",
+  contact: "/contact",
+  blog: "/blog",
+  gallery: "/gallery",
+};
+
+const productPathMap: Record<string, ProductId> = {
+  hoodie: "hoodie",
+  keychain: "keychain",
+  phone: "phone",
+  phonecase2: "phonecase2",
+  frame: "frame",
+  bouquet: "bouquet",
+  floral: "bouquet",
+};
+
 export default function App() {
-  const [page, setPage] = useState<string>("home");
-  const [designerProduct, setDesignerProduct] = useState<ProductId>("hoodie");
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  function navigateToPage(page: string) {
+    navigate(pagePaths[page] ?? "/");
+  }
 
   function handleCustomize(id: string) {
-    const validId = id as ProductId;
-    const mappedId: Record<string, ProductId> = {
-      hoodie: "hoodie",
-      keychain: "keychain",
-      phone: "phone",
-      phonecase2: "phonecase2",
-      frame: "frame",
-      bouquet: "bouquet",
-      floral: "bouquet",
-    };
-    setDesignerProduct(mappedId[validId] ?? "hoodie");
-    setPage("designer");
-    window.scrollTo(0, 0);
+    navigate(`/designer/${productPathMap[id] ?? "hoodie"}`);
   }
 
   return (
     <div className="min-h-screen bg-[#fdf8f4] overflow-x-hidden">
-      <Navbar page={page} setPage={setPage} />
+      <Navbar />
 
-      {page === "shop" ? (
-        <Shop onCustomize={handleCustomize} />
-      ) : page === "login" ? (
-        <Login onNavigate={setPage} />
-      ) : page === "register" ? (
-        <Register onNavigate={setPage} />
-      ) : page === "admin-register" ? (
-        <AdminRegister onNavigate={setPage} />
-      ) : page === "about" ? (
-        <About onNavigate={setPage} />
-      ) : page === "cart" ? (
-        <Cart onNavigate={setPage} />
-      ) : page === "profile" ? (
-        <Profile onNavigate={setPage} />
-      ) : page === "designer" ? (
-        <ProductDesigner defaultProduct={designerProduct} />
-      ) : page === "contact" ? (
-        <Contact />
-      ) : page === "blog" ? (
-        <Blog />
-      ) : page === "gallery" ? (
-        <Gallery />
-      ) : (
-        <>
-          <Hero onShop={() => setPage("shop")} />
-          <Features />
-          <Products onCustomize={handleCustomize} onViewAll={() => setPage("shop")} />
-          <HowItWorks />
-          <Testimonials />
-          <CTA onShop={() => setPage("shop")} />
-        </>
-      )}
+      <Routes>
+        <Route path="/" element={<HomePage onShop={() => navigate("/shop")} onCustomize={handleCustomize} />} />
+        <Route path="/shop" element={<Shop onCustomize={handleCustomize} />} />
+        <Route path="/login" element={<Login onNavigate={navigateToPage} />} />
+        <Route path="/register" element={<Register onNavigate={navigateToPage} />} />
+        <Route path="/admin-register" element={<AdminRegister onNavigate={navigateToPage} />} />
+        <Route path="/about" element={<About onNavigate={navigateToPage} />} />
+        <Route path="/cart" element={<Cart onNavigate={navigateToPage} />} />
+        <Route path="/profile" element={<Profile onNavigate={navigateToPage} />} />
+        <Route path="/designer" element={<ProductDesigner />} />
+        <Route path="/designer/:productId" element={<DesignerRoute />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
-      <Footer onShop={() => setPage("shop")} setPage={setPage} />
+      <Footer />
     </div>
   );
+}
+
+function HomePage({
+  onShop,
+  onCustomize,
+}: {
+  onShop: () => void;
+  onCustomize: (id: string) => void;
+}) {
+  return (
+    <>
+      <Hero onShop={onShop} />
+      <Features />
+      <Products onCustomize={onCustomize} onViewAll={onShop} />
+      <HowItWorks />
+      <Testimonials />
+      <CTA onShop={onShop} />
+    </>
+  );
+}
+
+function DesignerRoute() {
+  const { productId } = useParams();
+  return <ProductDesigner defaultProduct={productPathMap[productId ?? ""] ?? "hoodie"} />;
 }

@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { ArrowDown } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const trending = [
   { emoji: "🌸", label: "Floral Hoodies" },
@@ -47,10 +48,10 @@ export function Hero({ onShop }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-4 mt-2">
-            <a href="#designer" style={{ fontFamily: "'DM Sans', sans-serif" }}
+            <Link to="/designer" style={{ fontFamily: "'DM Sans', sans-serif" }}
               className="px-7 py-3.5 bg-[#c47e8c] text-white rounded-full text-sm hover:bg-[#b06a7a] transition-all duration-200 shadow-lg shadow-[#c47e8c]/20">
               Start Designing →
-            </a>
+            </Link>
             <button onClick={onShop} style={{ fontFamily: "'DM Sans', sans-serif" }}
               className="px-7 py-3.5 border border-[#d9bfc7] text-[#9a7e7e] rounded-full text-sm hover:border-[#c47e8c] hover:text-[#c47e8c] transition-all duration-200">
               Browse Shop

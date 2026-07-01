@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Link } from "react-router-dom";
 
 interface Props { onShop: () => void }
 
@@ -23,10 +24,10 @@ export function CTA({ onShop }: Props) {
             Floral hoodies, resin keychains, custom phone cases, pressed flower frames — design it your way, we handcraft it with love.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#designer" style={{ fontFamily: "'DM Sans', sans-serif" }}
+            <Link to="/designer" style={{ fontFamily: "'DM Sans', sans-serif" }}
               className="px-8 py-4 bg-[#c47e8c] text-white rounded-full hover:bg-[#d48e9c] transition-colors duration-200 shadow-xl shadow-[#c47e8c]/20">
               Open the Designer →
-            </a>
+            </Link>
             <button onClick={onShop} style={{ fontFamily: "'DM Sans', sans-serif" }}
               className="px-8 py-4 border border-white/20 text-white/80 rounded-full hover:border-white/40 hover:text-white transition-colors duration-200">
               Browse All Products

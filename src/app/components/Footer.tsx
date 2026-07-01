@@ -1,9 +1,6 @@
-interface Props { 
-  onShop: () => void;
-  setPage?: (page: string) => void;
-}
+import { Link } from "react-router-dom";
 
-export function Footer({ onShop, setPage }: Props) {
+export function Footer() {
   return (
     <footer className="bg-[#fdf8f4] border-t border-[rgba(180,140,140,0.15)] py-12">
       <div className="max-w-7xl mx-auto px-6">
@@ -23,9 +20,9 @@ export function Footer({ onShop, setPage }: Props) {
             <ul className="flex flex-col gap-2">
               {["Floral Hoodies", "Resin Keychains", "Phone Cases", "Resin Frames", "Floral Bouquets"].map(item => (
                 <li key={item}>
-                  <button onClick={onShop} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">
+                  <Link to="/shop" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">
                     {item}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -35,19 +32,19 @@ export function Footer({ onShop, setPage }: Props) {
             <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Company</h4>
             <ul className="flex flex-col gap-2">
               <li>
-                <button onClick={() => { setPage?.("about"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">About Us</button>
+                <Link to="/about" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">About Us</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("about"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Our Story</button>
+                <Link to="/about" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Our Story</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("gallery"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Gallery</button>
+                <Link to="/gallery" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Gallery</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Contact</button>
+                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Contact</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("blog"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Blog</button>
+                <Link to="/blog" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Blog</Link>
               </li>
             </ul>
           </div>
@@ -56,19 +53,19 @@ export function Footer({ onShop, setPage }: Props) {
             <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Support</h4>
             <ul className="flex flex-col gap-2">
               <li>
-                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Shipping Info</button>
+                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Shipping Info</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("designer"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Custom Orders</button>
+                <Link to="/designer" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Custom Orders</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Returns</button>
+                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Returns</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("profile"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Track Order</button>
+                <Link to="/profile" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Track Order</Link>
               </li>
               <li>
-                <button onClick={() => { setPage?.("contact"); window.scrollTo(0,0); }} style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">FAQ</button>
+                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">FAQ</Link>
               </li>
             </ul>
           </div>

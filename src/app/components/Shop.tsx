@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search, SlidersHorizontal, X, ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { ProductCard3D } from "./ProductCard3D";
-import { ALL_PRODUCTS, CATEGORIES } from "../data/products";
+import { ALL_PRODUCTS } from "../data/products";
+import { fetchProducts } from "../../service/productService";
 
 interface Props {
   onCustomize: (id: string) => void;
@@ -13,12 +14,85 @@ export function Shop({ onCustomize }: Props) {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("default");
   
+  // Dynamic Products and Loading State
+  const [dbProducts, setDbProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
   // New Filter States
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 200]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 10000]);
   const [inStockOnly, setInStockOnly] = useState(false);
 
+  useEffect(() => {
+    fetchProducts()
+      .then((data) => {
+        setDbProducts(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch products:", err);
+        setLoading(false);
+      });
+  }, []);
+
+  // Map API products to match frontend Product structure
+  const apiProductsMapped = useMemo(() => {
+    return dbProducts.map((p) => {
+      const firstImg = p.images && p.images.length > 0 
+        ? p.images[0] 
+        : (p.image || "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&q=80");
+      
+      return {
+        id: String(p.id),
+        name: p.name,
+        emoji: "🌸",
+        category: p.category ? p.category.name : (p.categories && p.categories.length > 0 ? p.categories[0] : "Handmade Crafts"),
+        price: `₹${parseFloat(p.basePrice).toFixed(0)}`,
+        tag: p.trending ? "Trending" : "",
+        tagColor: p.trending ? "bg-amber-100 text-amber-800" : "",
+        tagText: p.trending ? "Trending" : "",
+        img: firstImg,
+        desc: p.description || "",
+        options: ["Standard"],
+      };
+    });
+  }, [dbProducts]);
+
+  // Display only the dynamic products added to the database
+  const allCombinedProducts = useMemo(() => {
+    return apiProductsMapped;
+  }, [apiProductsMapped]);
+
+  // Dynamically compute list of categories present in products
+  const dynamicCategories = useMemo(() => {
+    const cats = Array.from(new Set(allCombinedProducts.map((p) => p.category)));
+    return ["All", ...cats];
+  }, [allCombinedProducts]);
+
+  // Calculate dynamic maximum price range based on actual products
+  const maxPriceLimit = useMemo(() => {
+    if (allCombinedProducts.length === 0) return 200;
+    const maxVal = Math.max(...allCombinedProducts.map(p => {
+      const pNum = parseInt(p.price.replace(/\D/g, ""));
+      return isNaN(pNum) ? 0 : pNum;
+    }));
+    return maxVal > 200 ? maxVal : 200;
+  }, [allCombinedProducts]);
+
+  // Adjust priceRange upper limit when products load
+  useEffect(() => {
+    if (maxPriceLimit > 200) {
+      setPriceRange([0, maxPriceLimit]);
+    } else {
+      setPriceRange([0, 200]);
+    }
+  }, [maxPriceLimit]);
+
+  const currencySymbol = useMemo(() => {
+    return allCombinedProducts.some(p => p.price.startsWith("₹")) ? "₹" : "$";
+  }, [allCombinedProducts]);
+
   const filtered = useMemo(() => {
-    let list = ALL_PRODUCTS;
+    let list = allCombinedProducts;
     
     // Category
     if (activeCategory !== "All") list = list.filter((p) => p.category === activeCategory);
@@ -42,7 +116,7 @@ export function Shop({ onCustomize }: Props) {
       list = [...list].sort((a, b) => parseInt(b.price.replace(/\D/g, "")) - parseInt(a.price.replace(/\D/g, "")));
     }
     return list;
-  }, [activeCategory, search, sortBy, priceRange]);
+  }, [allCombinedProducts, activeCategory, search, sortBy, priceRange]);
 
   return (
     <div className="min-h-screen bg-[#fdf8f4] pt-16">
@@ -63,7 +137,7 @@ export function Shop({ onCustomize }: Props) {
                 The Collection
               </h1>
               <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e]">
-                {ALL_PRODUCTS.length} curated handcrafted pieces · Fully customizable
+                {allCombinedProducts.length} curated handcrafted pieces · Fully customizable
               </p>
             </div>
             
@@ -98,7 +172,7 @@ export function Shop({ onCustomize }: Props) {
               Categories <ChevronDown size={16} className="text-[#9a7e7e]" />
             </h3>
             <div className="space-y-3">
-              {CATEGORIES.map((cat) => (
+              {dynamicCategories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
@@ -120,14 +194,15 @@ export function Shop({ onCustomize }: Props) {
             <div className="px-2">
               <input 
                 type="range" 
-                min="0" max="200" 
+                min="0" 
+                max={maxPriceLimit} 
                 value={priceRange[1]} 
                 onChange={(e) => setPriceRange([0, parseInt(e.target.value)])}
                 className="w-full h-1 bg-[rgba(180,140,140,0.2)] rounded-lg appearance-none cursor-pointer accent-[#c47e8c]"
               />
               <div className="flex justify-between text-xs text-[#9a7e7e] mt-4 font-medium">
-                <span>$0</span>
-                <span>${priceRange[1]}</span>
+                <span>{currencySymbol}0</span>
+                <span>{currencySymbol}{priceRange[1]}</span>
               </div>
             </div>
           </div>
@@ -149,7 +224,7 @@ export function Shop({ onCustomize }: Props) {
 
           {/* Clear Filters CTA */}
           <button 
-            onClick={() => { setActiveCategory("All"); setSearch(""); setPriceRange([0, 200]); setInStockOnly(false); }}
+            onClick={() => { setActiveCategory("All"); setSearch(""); setPriceRange([0, maxPriceLimit]); setInStockOnly(false); }}
             className="w-full py-3 bg-white border border-[#c47e8c] text-[#c47e8c] rounded-xl text-sm font-medium hover:bg-[#c47e8c] hover:text-white transition-colors"
           >
             Clear All Filters
@@ -184,7 +259,11 @@ export function Shop({ onCustomize }: Props) {
 
           {/* 3D Product grid */}
           <AnimatePresence mode="wait">
-            {filtered.length > 0 ? (
+            {loading ? (
+              <div className="text-center py-32">
+                <p className="text-lg text-[#9a7e7e] animate-pulse">Loading amazing crafts…</p>
+              </div>
+            ) : filtered.length > 0 ? (
               <motion.div
                 key={activeCategory + search + priceRange[1] + sortBy}
                 initial={{ opacity: 0 }}
@@ -219,7 +298,7 @@ export function Shop({ onCustomize }: Props) {
                 </p>
                 <div className="flex items-center justify-center gap-4">
                   <button
-                    onClick={() => { setSearch(""); setActiveCategory("All"); setPriceRange([0, 200]); }}
+                    onClick={() => { setSearch(""); setActiveCategory("All"); setPriceRange([0, maxPriceLimit]); }}
                     className="px-6 py-3 bg-[#fdf8f4] text-[#c47e8c] border border-[#c47e8c] rounded-full text-sm hover:bg-[#f6ede6] transition-colors font-medium"
                   >
                     Reset Filters
@@ -259,7 +338,7 @@ export function Shop({ onCustomize }: Props) {
             </div>
           </div>
           
-          {/* Added length: Featured Collections */}
+          {/* Featured Collections */}
           <div className="mt-24 pt-16 border-t border-[rgba(180,140,140,0.15)]">
             <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-3xl text-[#3b2a2a] mb-8">
               Curated Collections
@@ -282,7 +361,7 @@ export function Shop({ onCustomize }: Props) {
             </div>
           </div>
 
-          {/* Added length: Newsletter */}
+          {/* Newsletter */}
           <div className="mt-24 mb-16 bg-[#fdf8f4] border border-[#c47e8c]/30 rounded-3xl p-12 text-center">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
               <span className="text-2xl">💌</span>
