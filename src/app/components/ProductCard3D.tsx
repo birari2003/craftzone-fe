@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 
 interface Product3D {
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function ProductCard3D({ product: p, onCustomize }: Props) {
+  const navigate = useNavigate();
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
@@ -137,6 +139,13 @@ export function ProductCard3D({ product: p, onCustomize }: Props) {
               className="w-full py-2.5 bg-[#c47e8c] text-white rounded-2xl text-sm hover:bg-[#b06a7a] transition-colors duration-200"
             >
               Customize Now →
+            </button>
+            <button
+              onClick={() => navigate(`/product/${p.id}`)}
+              style={{ fontFamily: "'DM Sans', sans-serif" }}
+              className="w-full py-2 text-[#9a7e7e] text-xs hover:text-[#c47e8c] transition-colors duration-200 mt-1"
+            >
+              View Details
             </button>
           </div>
         </div>

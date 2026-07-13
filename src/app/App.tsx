@@ -19,6 +19,7 @@ import { Profile } from "./components/Profile";
 import { Contact } from "./components/Contact";
 import { Blog } from "./components/Blog";
 import { Gallery } from "./components/Gallery";
+import { ProductDetail } from "./components/ProductDetail";
 
 type ProductId = "hoodie" | "keychain" | "phone" | "phonecase2" | "frame" | "bouquet";
 
@@ -81,6 +82,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/gallery" element={<Gallery />} />
+        <Route path="/product/:productId" element={<ProductDetailRoute onCustomize={handleCustomize} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -111,4 +113,9 @@ function HomePage({
 function DesignerRoute() {
   const { productId } = useParams();
   return <ProductDesigner defaultProduct={productPathMap[productId ?? ""] ?? "hoodie"} />;
+}
+
+function ProductDetailRoute({ onCustomize }: { onCustomize: (id: string) => void }) {
+  const { productId } = useParams();
+  return <ProductDetail productId={productId ?? ""} onCustomize={onCustomize} />;
 }
