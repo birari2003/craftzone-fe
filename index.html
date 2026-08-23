@@ -1,22 +1,36 @@
-
   <!DOCTYPE html>
   <html lang="en">
     <head>
-      
+
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Online Course Landing Page</title>
-      <meta name="description" content="Showcases online course details with a clear curriculum outline and easy enrollment to attract and convert prospective students efficiently." />
-      <meta name="robots" content="noindex, nofollow" />
+      <!--
+        This is a client-rendered SPA: every route sets its own real title/description/
+        canonical/OG tags at runtime via react-helmet-async (see src/app/components/Seo.tsx),
+        which is what Google's JS-executing crawler sees. react-helmet-async only replaces
+        tags it rendered itself (via a data-rh marker) — it can't detect and remove static
+        tags baked into this file, so anything other than <title> below would end up
+        duplicated (a stale, homepage-flavored description/canonical sitting next to the
+        real per-page one) rather than replaced once JS takes over. So this file
+        deliberately carries only the two elements that are safe as bare static fallbacks
+        for the slice of the web that never executes JS (some social unfurlers, simple
+        scrapers): a generic <title> (Helmet's title node updates it in place, no dupe
+        possible since a document only ever has one) and a default "index, follow" robots
+        meta (each noindex page's Helmet overrides this with its own tag; browsers apply
+        the most restrictive robots directive present, so a leftover permissive one here
+        is harmless). Don't add description/canonical/OG content here — put it in the
+        page's <Seo> block instead.
+      -->
+      <title>Craftzone — Handmade Crafts from Independent Creators</title>
+      <meta name="robots" content="index, follow" />
+
       <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
-      
+
     </head>
 
     <body>
-      
+
       <div id="root"></div>
       <script type="module" src="/src/main.tsx"></script>
-      
     </body>
   </html>
-  

@@ -1,8 +1,5 @@
 import { getToken } from './authService';
 
-export const DEFAULT_ADMIN_AUTH_TOKEN = 'admin';
-export const DEFAULT_SUPER_ADMIN_AUTH_TOKEN = 'superadmin-token';
-
 type ApiRequestOptions = Omit<RequestInit, 'body' | 'headers'> & {
   body?: unknown;
   headers?: HeadersInit;
@@ -12,8 +9,9 @@ type ApiRequestOptions = Omit<RequestInit, 'body' | 'headers'> & {
 export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}): Promise<T> {
   const { body, headers, token, ...requestOptions } = options;
   const authToken = token === undefined ? getToken() : token;
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
   const requestHeaders: HeadersInit = {
-    ...(body ? { 'Content-Type': 'application/json' } : {}),
+    ...(body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
     ...headers,
   };
@@ -21,7 +19,7 @@ export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}
   const response = await fetch(url, {
     ...requestOptions,
     headers: requestHeaders,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isFormData ? (body as FormData) : JSON.stringify(body)) : undefined,
   });
 
   const contentType = response.headers.get('content-type') || '';

@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { registerCustomer } from "../../service/customerService";
+import { registerCustomer } from "../../service/authService";
+import { Seo } from "./Seo";
 
 interface Props {
-  onNavigate: (page: "home" | "shop" | "login" | "register" | "admin-register") => void;
+  onNavigate: (page: "home" | "shop" | "login" | "register") => void;
 }
 
 export function Register({ onNavigate }: Props) {
@@ -22,10 +23,14 @@ export function Register({ onNavigate }: Props) {
 
     try {
       await registerCustomer({ name, email, phone, password });
-      setSuccess("Account created successfully! Redirecting to Login...");
+      // registerCustomer already stores the auth token/session, so the user
+      // is logged in at this point — send them home instead of back to the
+      // login form (which would confusingly show a login prompt to an
+      // already-authenticated user).
+      setSuccess("Account created successfully! Redirecting...");
       setTimeout(() => {
-        onNavigate("login");
-      }, 2000);
+        onNavigate("home");
+      }, 1500);
     } catch (err: any) {
       setError(err.message || "Something went wrong during registration");
     } finally {
@@ -35,23 +40,12 @@ export function Register({ onNavigate }: Props) {
 
   return (
     <div style={{ fontFamily: "'DM Sans', sans-serif" }} className="min-h-screen flex items-center justify-center bg-[#fdf8f4] px-6 pt-24 pb-12">
+      <Seo title="Create Account | Craftzone" noindex />
       <div className="w-full max-w-md bg-white border border-[rgba(180,140,140,0.15)] rounded-2xl p-8 shadow-sm">
         <div className="text-center mb-8">
           <span className="text-4xl">🌸</span>
           <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-3xl font-bold text-[#3b2a2a] mt-3">Customer Sign Up</h2>
-          <p className="text-[#9a7e7e] mt-2 text-sm">Join BloomCraft to customize, buy, and save designs</p>
-        </div>
-
-        {/* Seller CTA Banner */}
-        <div className="mb-6 p-4 bg-[#fdf8f4] border border-[rgba(196,126,140,0.25)] rounded-xl text-center">
-          <p className="text-xs text-[#9a7e7e] font-medium mb-2">Are you a merchant or craft creator?</p>
-          <button
-            type="button"
-            onClick={() => onNavigate("admin-register")}
-            className="text-xs font-semibold text-[#c47e8c] hover:text-[#b06a7a] hover:underline"
-          >
-            Do you want to sell your product? List down here.. then register..
-          </button>
+          <p className="text-[#9a7e7e] mt-2 text-sm">Join Craftzone to shop and save your favorite handmade crafts</p>
         </div>
 
         {error && (

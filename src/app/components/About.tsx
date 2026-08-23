@@ -1,6 +1,7 @@
 import { Heart, Leaf, Shield, Truck, Play, ArrowRight, Star } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
+import { Seo } from "./Seo";
 
 interface AboutProps {
   onNavigate: (page: string) => void;
@@ -14,7 +15,12 @@ export function About({ onNavigate }: AboutProps) {
 
   return (
     <div ref={containerRef} className="bg-[#fdf8f4] overflow-hidden">
-      
+      <Seo
+        title="About Us | Craftzone"
+        description="Learn the story behind Craftzone — a marketplace built to celebrate handmade craftsmanship and support independent artisans across India."
+        path="/about"
+      />
+
       {/* Hero Section with Parallax */}
       <div className="relative h-screen flex items-center justify-center overflow-hidden">
         <motion.div style={{ y, opacity }} className="absolute inset-0 z-0">
@@ -103,7 +109,7 @@ export function About({ onNavigate }: AboutProps) {
           <div className="text-center mb-20">
             <p className="text-[#c47e8c] uppercase tracking-[0.2em] font-bold text-sm mb-4">Why Choose Us</p>
             <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-4xl md:text-5xl text-white">
-              The BloomCraft Standard
+              The Craftzone Standard
             </h2>
           </div>
           
@@ -158,7 +164,7 @@ export function About({ onNavigate }: AboutProps) {
             </div>
             <p className="text-[#9a7e7e] text-lg leading-relaxed italic mb-8 relative">
               <span className="absolute -left-6 -top-4 text-6xl text-[#c47e8c]/20 font-serif">"</span>
-              My vision for BloomCraft was never just about creating products. It was about creating a medium for people to hold onto their favorite memories forever. Every petal placed, every drop of resin poured, is done with the utmost respect for the story it represents.
+              My vision for Craftzone was never just about creating products. It was about creating a medium for people to hold onto their favorite memories forever. Every petal placed, every drop of resin poured, is done with the utmost respect for the story it represents.
               <span className="absolute -bottom-8 ml-2 text-6xl text-[#c47e8c]/20 font-serif leading-none">"</span>
             </p>
             <img src="https://upload.wikimedia.org/wikipedia/commons/e/ec/Signature_of_John_Hancock.svg" alt="Signature" className="h-12 opacity-30 invert" style={{ filter: 'brightness(0) sepia(1) hue-rotate(300deg) saturate(1000%)' }} />
@@ -192,7 +198,7 @@ export function About({ onNavigate }: AboutProps) {
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.1 }} viewport={{ once: true }}
               className="aspect-square bg-gray-100 rounded-2xl overflow-hidden group relative"
             >
-              <img src={img} alt="Gallery" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+              <img src={img} alt={`Behind the scenes at Craftzone, photo ${i + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
               <div className="absolute inset-0 bg-[#c47e8c]/0 group-hover:bg-[#c47e8c]/20 transition-colors duration-300 flex items-center justify-center">
                 <Heart fill="white" className="text-white opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-all duration-300" size={32} />
               </div>

@@ -1,28 +1,48 @@
-export interface LoginResponse {
-  token: string;
-  user: {
+import { apiRequest } from './apiClient';
+import { API_URLS } from '../utils/urls';
+
+export type UserRole = 'admin' | 'seller' | 'customer';
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  role: UserRole;
+  status: 'active' | 'suspended';
+  sellerProfile?: {
     id: number;
-    name: string;
-    email: string;
-    role: 'customer' | 'admin' | 'super admin';
+    storeName: string;
+    storeDescription?: string | null;
+    upiId?: string | null;
+    qrImageUrl?: string | null;
   };
 }
 
-export function getToken(): string | null {
-  return localStorage.getItem('craftzone_token');
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
 }
 
-export function setToken(token: string): void {
-  localStorage.setItem('craftzone_token', token);
+const TOKEN_KEY = 'craftzone_token';
+const USER_KEY = 'craftzone_user';
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setSession(auth: AuthResponse): void {
+  localStorage.setItem(TOKEN_KEY, auth.token);
+  localStorage.setItem(USER_KEY, JSON.stringify(auth.user));
 }
 
 export function clearToken(): void {
-  localStorage.removeItem('craftzone_token');
-  localStorage.removeItem('craftzone_user');
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
 }
 
-export function getUser(): LoginResponse['user'] | null {
-  const raw = localStorage.getItem('craftzone_user');
+export function getUser(): AuthUser | null {
+  const raw = localStorage.getItem(USER_KEY);
   return raw ? JSON.parse(raw) : null;
 }
 
@@ -30,48 +50,56 @@ export function isAuthenticated(): boolean {
   return !!getToken();
 }
 
-export async function loginCustomer(email: string, password: string): Promise<LoginResponse> {
-  // TODO: Replace with actual backend login endpoint when available
-  // const response = await apiRequest<LoginResponse>(API_URLS.login, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify({ email, password, role: 'customer' }),
-  // });
-  // if (!response.ok) {
-  //   const err = await response.json();
-  //   throw new Error(err.error || 'Login failed');
-  // }
-  // return await response.json();
+export async function registerCustomer(input: {
+  name: string;
+  email: string;
+  phone?: string;
+  password: string;
+}): Promise<AuthResponse> {
+  const response = await apiRequest<AuthResponse>(API_URLS.register, {
+    method: 'POST',
+    body: input,
+    token: null,
+  });
+  setSession(response);
+  return response;
+}
 
-  // Mock fallback until backend auth is ready
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (email && password) {
-        const resp: LoginResponse = {
-          token: 'mock-token-customer',
-          user: { id: 1, name: email.split('@')[0], email, role: 'customer' },
-        };
-        resolve(resp);
-      } else {
-        reject(new Error('Invalid credentials'));
-      }
-    }, 800);
+export async function login(email: string, password: string): Promise<AuthResponse> {
+  const response = await apiRequest<AuthResponse>(API_URLS.login, {
+    method: 'POST',
+    body: { email, password },
+    token: null,
+  });
+  setSession(response);
+  return response;
+}
+
+export async function fetchMe(): Promise<AuthUser> {
+  return apiRequest<AuthUser>(API_URLS.me);
+}
+
+export async function updateProfile(input: { name?: string; email?: string; phone?: string | null }): Promise<AuthUser> {
+  const current = getUser();
+  if (!current) throw new Error('Not signed in');
+  // Server response nests role as {id, name}; keep the client's flat AuthUser shape,
+  // only overwriting the fields this endpoint actually changes.
+  const response = await apiRequest<{ name: string; email: string; phone: string | null }>(API_URLS.userById(current.id), {
+    method: 'PUT',
+    body: input,
+  });
+  const updated: AuthUser = { ...current, name: response.name, email: response.email, phone: response.phone };
+  localStorage.setItem(USER_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await apiRequest<{ message: string }>(API_URLS.changePassword, {
+    method: 'POST',
+    body: { currentPassword, newPassword },
   });
 }
 
-export async function loginAdmin(email: string, password: string): Promise<LoginResponse> {
-  // TODO: Replace when backend auth exists
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      if (email && password) {
-        const resp: LoginResponse = {
-          token: 'mock-token-admin',
-          user: { id: 1, name: email.split('@')[0], email, role: 'admin' },
-        };
-        resolve(resp);
-      } else {
-        reject(new Error('Invalid credentials'));
-      }
-    }, 800);
-  });
+export function logout(): void {
+  clearToken();
 }

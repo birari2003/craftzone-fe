@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Mail, Phone, Send, MessageCircle, HelpCircle } from "lucide-react";
+import { Seo } from "./Seo";
 
 export function Contact() {
   const faqs = [
@@ -23,6 +24,11 @@ export function Contact() {
 
   return (
     <div className="pt-24 pb-20 min-h-screen bg-[#fdf8f4]">
+      <Seo
+        title="Contact Us | Craftzone"
+        description="Have a question about an order, a custom piece, or shipping? Get in touch with the Craftzone team — we're happy to help."
+        path="/contact"
+      />
       {/* Hero Header */}
       <div className="bg-[#3b2a2a] py-20 px-4 relative overflow-hidden text-center mb-16">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1507290439931-a861b5a38200?w=1600&q=80')] bg-cover bg-center opacity-10"></div>

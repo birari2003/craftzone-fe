@@ -1,41 +1,41 @@
 import { motion } from "motion/react";
-import { Palette, Eye, DollarSign, ShoppingCart, Upload, Move } from "lucide-react";
+import { Store, PackageSearch, Heart, ShieldCheck, Truck, RotateCcw } from "lucide-react";
 
 const features = [
   {
-    icon: <Palette size={22} />,
-    title: "Canva-Style Editor",
-    desc: "Drag, drop, resize, and rotate elements. Add text, upload images, choose colors — all on one live canvas.",
+    icon: <Store size={22} />,
+    title: "Verified Artisan Sellers",
+    desc: "Every shop is run by an independent maker — vetted and onboarded before they list a single product.",
     color: "#f9dde5", iconColor: "#c47e8c",
   },
   {
-    icon: <Eye size={22} />,
-    title: "Live Preview",
-    desc: "Every change you make appears on your product preview instantly. What you see is exactly what you get.",
+    icon: <PackageSearch size={22} />,
+    title: "Curated Handmade Catalog",
+    desc: "Floral hoodies, resin art, keychains, phone cases, and more — browse by category or search directly.",
     color: "#e8d5f0", iconColor: "#9b72bc",
   },
   {
-    icon: <DollarSign size={22} />,
-    title: "Auto Pricing",
-    desc: "Price updates in real-time as you add flowers, choose wrapping, pick materials, or add extras.",
+    icon: <Heart size={22} />,
+    title: "Wishlist & Save",
+    desc: "Bookmark the pieces you love and come back to them anytime, whenever inspiration strikes.",
     color: "#fce8d5", iconColor: "#d4845e",
   },
   {
-    icon: <Upload size={22} />,
-    title: "Image Upload",
-    desc: "Upload your own photos, dried flowers, or artwork to embed directly into resin art, phone cases, and more.",
+    icon: <ShieldCheck size={22} />,
+    title: "Secure Razorpay Checkout",
+    desc: "Pay safely with full price transparency — no hidden fees, no surprises at checkout.",
     color: "#d5eae0", iconColor: "#4a9e72",
   },
   {
-    icon: <Move size={22} />,
-    title: "Drag & Drop Design",
-    desc: "Position design elements exactly where you want. Choose fonts, sizes, and placement for every product.",
+    icon: <Truck size={22} />,
+    title: "Real-Time Order Tracking",
+    desc: "Follow your order from the artisan's workbench to your doorstep, every step of the way.",
     color: "#fce8d5", iconColor: "#d4845e",
   },
   {
-    icon: <ShoppingCart size={22} />,
-    title: "Instant Checkout",
-    desc: "Design saved → add to cart → pay via Razorpay. Admin receives your exact design file to handcraft.",
+    icon: <RotateCcw size={22} />,
+    title: "Easy 7-Day Returns",
+    desc: "Not the perfect fit? Return it within 7 days, hassle-free.",
     color: "#f9dde5", iconColor: "#c47e8c",
   },
 ];
@@ -50,16 +50,16 @@ export function Features() {
             className="inline-flex items-center gap-2 text-[#c47e8c] text-sm tracking-widest uppercase"
           >
             <span className="w-8 h-px bg-[#c47e8c]" />
-            Platform Features
+            Why Shop Craftzone
             <span className="w-8 h-px bg-[#c47e8c]" />
           </span>
           <h2
             style={{ fontFamily: "'Playfair Display', serif", lineHeight: 1.25 }}
             className="text-4xl md:text-5xl text-[#3b2a2a] mt-4"
           >
-            Etsy + Canva + Resin Art Store
+            A marketplace built for handmade
             <br />
-            <em className="text-[#c47e8c] not-italic">all in one platform</em>
+            <em className="text-[#c47e8c] not-italic">curated with care</em>
           </h2>
         </div>
 

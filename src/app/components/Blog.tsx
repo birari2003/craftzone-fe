@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Search, ChevronRight } from "lucide-react";
+import { Seo } from "./Seo";
 
 export function Blog() {
   const posts = [
@@ -39,14 +40,18 @@ export function Blog() {
 
   return (
     <div className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto min-h-screen bg-[#fdf8f4]">
-      
+      <Seo
+        title="Blog | Craftzone"
+        description="Craft guides, care tips, and stories from the makers behind Craftzone's handmade floral, resin and crochet pieces."
+        path="/blog"
+      />
       {/* Header */}
       <div className="flex flex-col md:flex-row items-center justify-between mb-16 gap-8">
         <div>
           <h1 style={{ fontFamily: "'Playfair Display', serif" }} className="text-4xl md:text-5xl text-[#3b2a2a] mb-4">
             The Journal
           </h1>
-          <p className="text-[#9a7e7e]">Stories, guides, and inspiration from the BloomCraft studio.</p>
+          <p className="text-[#9a7e7e]">Stories, guides, and inspiration from the Craftzone studio.</p>
         </div>
         
         <div className="relative w-full md:w-72">

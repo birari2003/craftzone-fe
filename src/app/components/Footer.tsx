@@ -1,6 +1,25 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Store } from "lucide-react";
+import { fetchCategories, type Category } from "../../service/categoryService";
+import { SELLER_PANEL_REGISTER_URL } from "../../utils/urls";
+
+// Categories/subcategories don't always have a slug in seed data — fall back
+// to the numeric id so every entry still has a stable, URL-safe key. Mirrors
+// the same helper in Navbar.tsx and Shop.tsx.
+function categoryKey(c: { id: number; slug: string | null }): string {
+  return c.slug || String(c.id);
+}
 
 export function Footer() {
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    fetchCategories()
+      .then((data) => setCategories(data.filter((c) => c.status === "active").slice(0, 6)))
+      .catch(() => {});
+  }, []);
+
   return (
     <footer className="bg-[#fdf8f4] border-t border-[rgba(180,140,140,0.15)] py-12">
       <div className="max-w-7xl mx-auto px-6">
@@ -8,23 +27,43 @@ export function Footer() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <span className="text-xl">🌸</span>
-              <span style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a]">BloomCraft</span>
+              <span style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a]">Craftzone</span>
             </div>
-            <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm leading-relaxed">
-              Trending handmade gifts — floral hoodies, resin art, custom phone cases & more. Designed by you, crafted by us.
+            <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm leading-relaxed mb-5">
+              A marketplace for independent craft sellers — floral hoodies, resin art, custom phone cases & more, each piece handmade to order.
             </p>
+            <a
+              href={SELLER_PANEL_REGISTER_URL}
+              style={{ fontFamily: "'DM Sans', sans-serif" }}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#c47e8c] hover:text-[#b06a7a] transition-colors"
+            >
+              <Store size={14} />
+              Sell on Craftzone
+            </a>
           </div>
 
           <div>
-            <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Products</h4>
+            <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Shop by Category</h4>
             <ul className="flex flex-col gap-2">
-              {["Floral Hoodies", "Resin Keychains", "Phone Cases", "Resin Frames", "Floral Bouquets"].map(item => (
-                <li key={item}>
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <li key={cat.id}>
+                    <Link
+                      to={`/shop?category=${categoryKey(cat)}`}
+                      style={{ fontFamily: "'DM Sans', sans-serif" }}
+                      className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left"
+                    >
+                      {cat.name}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li>
                   <Link to="/shop" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">
-                    {item}
+                    Browse All Products
                   </Link>
                 </li>
-              ))}
+              )}
             </ul>
           </div>
 
@@ -35,51 +74,34 @@ export function Footer() {
                 <Link to="/about" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">About Us</Link>
               </li>
               <li>
-                <Link to="/about" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Our Story</Link>
-              </li>
-              <li>
-                <Link to="/gallery" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Gallery</Link>
-              </li>
-              <li>
                 <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Contact</Link>
-              </li>
-              <li>
-                <Link to="/blog" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Blog</Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">Support</h4>
+            <h4 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-4 text-sm">My Account</h4>
             <ul className="flex flex-col gap-2">
               <li>
-                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Shipping Info</Link>
+                <Link to="/orders" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">My Orders</Link>
               </li>
               <li>
-                <Link to="/designer" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Custom Orders</Link>
+                <Link to="/wishlist" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Wishlist</Link>
               </li>
               <li>
-                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Returns</Link>
+                <Link to="/cart" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Cart</Link>
               </li>
               <li>
-                <Link to="/profile" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Track Order</Link>
-              </li>
-              <li>
-                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">FAQ</Link>
+                <Link to="/contact" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-sm hover:text-[#c47e8c] transition-colors text-left">Help &amp; Support</Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-[rgba(180,140,140,0.15)] pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="border-t border-[rgba(180,140,140,0.15)] pt-8 text-center">
           <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#c9a8b0] text-xs">
-            © 2026 BloomCraft. All rights reserved. Made with 🌸 in India.
+            © {new Date().getFullYear()} Craftzone. All rights reserved. Made with 🌸 in India.
           </p>
-          <div className="flex items-center gap-5">
-            {["Instagram", "Pinterest", "WhatsApp"].map(s => (
-              <a key={s} href="#" style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#c9a8b0] text-xs hover:text-[#c47e8c] transition-colors">{s}</a>
-            ))}
-          </div>
         </div>
       </div>
     </footer>

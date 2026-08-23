@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Seo } from "./Seo";
 
 export function Gallery() {
   const images = [
@@ -15,7 +16,12 @@ export function Gallery() {
 
   return (
     <div className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto min-h-screen bg-[#fdf8f4]">
-      
+      <Seo
+        title="Gallery | Craftzone"
+        description="Browse the Craftzone gallery — custom resin, floral and crochet creations from independent Indian artisans, for inspiration on your next bespoke piece."
+        path="/gallery"
+      />
+
       <div className="text-center mb-16">
         <p className="text-[#c47e8c] uppercase tracking-[0.2em] font-bold text-sm mb-4">Our Portfolio</p>
         <h1 style={{ fontFamily: "'Playfair Display', serif" }} className="text-4xl md:text-5xl text-[#3b2a2a] mb-6">

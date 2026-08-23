@@ -1,13 +1,18 @@
 import { motion } from "motion/react";
-import { ArrowDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowDown, Flower2, KeyRound, Smartphone, Frame, Gift, ShieldCheck, IndianRupee, Truck, TrendingUp } from "lucide-react";
 
 const trending = [
-  { emoji: "🌸", label: "Floral Hoodies" },
-  { emoji: "🔑", label: "Resin Keychains" },
-  { emoji: "📱", label: "Phone Cases" },
-  { emoji: "🖼️", label: "Resin Frames" },
-  { emoji: "💐", label: "Bouquets" },
+  { Icon: Flower2, label: "Floral Hoodies" },
+  { Icon: KeyRound, label: "Resin Keychains" },
+  { Icon: Smartphone, label: "Phone Cases" },
+  { Icon: Frame, label: "Resin Frames" },
+  { Icon: Gift, label: "Bouquets" },
+];
+
+const trustBadges = [
+  { Icon: ShieldCheck, label: "Verified Artisans" },
+  { Icon: IndianRupee, label: "Transparent Pricing" },
+  { Icon: Truck, label: "Pan-India Delivery" },
 ];
 
 interface Props { onShop: () => void }
@@ -22,19 +27,20 @@ export function Hero({ onShop }: Props) {
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="flex flex-col gap-6">
           <span style={{ fontFamily: "'DM Sans', sans-serif" }} className="inline-flex items-center gap-2 text-[#c47e8c] text-sm tracking-widest uppercase">
             <span className="w-8 h-px bg-[#c47e8c]" />
-            Trending Handmade Gifts 🔥
+            Trending Handmade Gifts
+            <TrendingUp size={14} strokeWidth={2} />
           </span>
 
           <h1 style={{ fontFamily: "'Playfair Display', serif", lineHeight: 1.15 }} className="text-5xl md:text-6xl text-[#3b2a2a]">
-            Design It.
+            Made by Hand.
             <br />
-            <em className="text-[#c47e8c] not-italic">Preview It.</em>
+            <em className="text-[#c47e8c] not-italic">Chosen with Love.</em>
             <br />
-            Gift It.
+            Gifted with Joy.
           </h1>
 
           <p style={{ fontFamily: "'DM Sans', sans-serif" }} className="text-[#9a7e7e] text-lg leading-relaxed max-w-md">
-            Pipe cleaner floral hoodies, resin keychains, custom phone cases, pressed flower frames — all fully customizable with live 3D preview and auto pricing.
+            Pipe cleaner floral hoodies, resin keychains, phone cases, pressed flower frames — every piece handcrafted by independent Indian artisans and shipped straight to you.
           </p>
 
           {/* Trending product pills */}
@@ -42,16 +48,13 @@ export function Hero({ onShop }: Props) {
             {trending.map((p) => (
               <span key={p.label} style={{ fontFamily: "'DM Sans', sans-serif" }}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[rgba(180,140,140,0.2)] rounded-full text-xs text-[#9a7e7e]">
-                {p.emoji} {p.label}
+                <p.Icon size={13} className="text-[#c47e8c]" strokeWidth={2} />
+                {p.label}
               </span>
             ))}
           </div>
 
           <div className="flex flex-wrap gap-4 mt-2">
-            <Link to="/designer" style={{ fontFamily: "'DM Sans', sans-serif" }}
-              className="px-7 py-3.5 bg-[#c47e8c] text-white rounded-full text-sm hover:bg-[#b06a7a] transition-all duration-200 shadow-lg shadow-[#c47e8c]/20">
-              Start Designing →
-            </Link>
             <button onClick={onShop} style={{ fontFamily: "'DM Sans', sans-serif" }}
               className="px-7 py-3.5 border border-[#d9bfc7] text-[#9a7e7e] rounded-full text-sm hover:border-[#c47e8c] hover:text-[#c47e8c] transition-all duration-200">
               Browse Shop
@@ -59,9 +62,10 @@ export function Hero({ onShop }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-6 mt-1" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-            {[{ icon: "🎨", label: "Live 3D Preview" }, { icon: "💰", label: "Auto Pricing" }, { icon: "📦", label: "Pan-India Delivery" }].map(b => (
+            {trustBadges.map((b) => (
               <div key={b.label} className="flex items-center gap-2 text-sm text-[#9a7e7e]">
-                <span>{b.icon}</span><span>{b.label}</span>
+                <b.Icon size={16} className="text-[#c47e8c]" strokeWidth={1.75} />
+                <span>{b.label}</span>
               </div>
             ))}
           </div>
@@ -76,21 +80,27 @@ export function Hero({ onShop }: Props) {
             <img src="https://images.unsplash.com/photo-1725826474457-d4dc3d6d8abf?w=400&h=500&fit=crop&auto=format" alt="Resin keychain" className="w-full h-full object-cover" />
           </div>
 
-          {/* Floating 3D badge */}
-          <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          {/* Floating price badge */}
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}
             className="absolute top-44 left-10 bg-white rounded-2xl px-5 py-4 shadow-xl border border-[rgba(180,140,140,0.12)]"
             style={{ fontFamily: "'DM Sans', sans-serif" }}>
-            <p className="text-xs text-[#9a7e7e] mb-1">🌸 Floral Hoodie — Live price</p>
+            <p className="flex items-center gap-1.5 text-xs text-[#9a7e7e] mb-1">
+              <Flower2 size={13} className="text-[#c47e8c]" /> Floral Hoodie — Bestseller
+            </p>
             <p style={{ fontFamily: "'Playfair Display', serif" }} className="text-2xl text-[#3b2a2a]">₹1,449</p>
-            <p className="text-[10px] text-[#c47e8c] mt-0.5">Base + name + premium floral ✨</p>
+            <p className="text-[10px] text-[#c47e8c] mt-0.5">Handcrafted in India</p>
           </motion.div>
 
           {/* Trending tag */}
-          <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.8 }}
             className="absolute bottom-28 right-2 bg-[#f9dde5] rounded-2xl px-4 py-3 shadow-lg"
             style={{ fontFamily: "'DM Sans', sans-serif" }}>
-            <p className="text-xs text-[#c47e8c]">🔥 Trending this week</p>
-            <p className="text-xs text-[#c47e8c]">🔑 Resin Keychains</p>
+            <p className="flex items-center gap-1.5 text-xs text-[#c47e8c]">
+              <TrendingUp size={13} /> Trending this week
+            </p>
+            <p className="flex items-center gap-1.5 text-xs text-[#c47e8c] mt-0.5">
+              <KeyRound size={13} /> Resin Keychains
+            </p>
           </motion.div>
         </motion.div>
       </div>

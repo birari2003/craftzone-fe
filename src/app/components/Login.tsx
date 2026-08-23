@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import { loginCustomer, setToken, getUser } from "../../service/authService";
+import { login } from "../../service/authService";
+import { SELLER_PANEL_LOGIN_URL } from "../../utils/urls";
+import { Seo } from "./Seo";
 
 interface Props {
-  onNavigate: (page: "home" | "shop" | "login" | "register" | "admin-register") => void;
+  onNavigate: (page: "home" | "shop" | "login" | "register") => void;
 }
 
 export function Login({ onNavigate }: Props) {
@@ -11,21 +13,27 @@ export function Login({ onNavigate }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [sellerNotice, setSellerNotice] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     setSuccess(null);
+    setSellerNotice(false);
 
     try {
-      const resp = await loginCustomer(email, password);
-      setToken(resp.token);
-      localStorage.setItem('craftzone_user', JSON.stringify(resp.user));
-      setSuccess(`Welcome back, ${resp.user.name}!`);
-      setTimeout(() => {
-        onNavigate("home");
-      }, 1500);
+      const { user } = await login(email, password);
+
+      if (user.role === "customer") {
+        setSuccess(`Welcome back, ${user.name}!`);
+        setTimeout(() => {
+          onNavigate("home");
+        }, 1200);
+      } else {
+        // A seller/admin account exists but this is the shopper-facing site.
+        setSellerNotice(true);
+      }
     } catch (err: any) {
       setError(err.message || "Login failed");
     } finally {
@@ -35,11 +43,12 @@ export function Login({ onNavigate }: Props) {
 
   return (
     <div style={{ fontFamily: "'DM Sans', sans-serif" }} className="min-h-screen flex items-center justify-center bg-[#fdf8f4] px-6 pt-24 pb-12">
+      <Seo title="Login | Craftzone" noindex />
       <div className="w-full max-w-md bg-white border border-[rgba(180,140,140,0.15)] rounded-2xl p-8 shadow-sm">
         <div className="text-center mb-8">
           <span className="text-4xl">🌸</span>
           <h2 style={{ fontFamily: "'Playfair Display', serif" }} className="text-3xl font-bold text-[#3b2a2a] mt-3">Welcome Back</h2>
-          <p className="text-[#9a7e7e] mt-2 text-sm">Login to customize and purchase your flower crafts</p>
+          <p className="text-[#9a7e7e] mt-2 text-sm">Login to shop handmade crafts from Craftzone</p>
         </div>
 
         {error && (
@@ -51,6 +60,18 @@ export function Login({ onNavigate }: Props) {
         {success && (
           <div className="mb-4 p-3 bg-green-50 text-green-600 text-sm rounded-lg border border-green-100">
             {success}
+          </div>
+        )}
+
+        {sellerNotice && (
+          <div className="mb-4 p-4 bg-amber-50 text-amber-800 text-sm rounded-lg border border-amber-100">
+            <p className="mb-2">This login is for shoppers. Sellers, please use the Craftzone Seller Panel to sign in.</p>
+            <a
+              href={SELLER_PANEL_LOGIN_URL}
+              className="inline-block font-semibold text-[#c47e8c] hover:underline"
+            >
+              Go to the Craftzone Seller Panel →
+            </a>
           </div>
         )}
 

@@ -1,13 +1,13 @@
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
+import { Search, Store, Heart, ShieldCheck, Sparkles, Truck } from "lucide-react";
 
 const steps = [
-  { num: "01", emoji: "🛍️", title: "Select a Product", desc: "Choose from Floral Bouquet, Resin Art, Hoodie, Phone Case, or Name Frame." },
-  { num: "02", emoji: "🎨", title: "Open the Designer", desc: 'Hit "Customize Now" to open the live Canva-style editor for your chosen product.' },
-  { num: "03", emoji: "✏️", title: "Design Your Way", desc: "Upload images, pick colors, add text, choose materials, set sizes — everything live." },
-  { num: "04", emoji: "👀", title: "Preview in Real-Time", desc: "Watch your design appear on a product preview instantly. Adjust until it's perfect." },
-  { num: "05", emoji: "💰", title: "Price Updates Automatically", desc: "Every option you add reflects in the total price with full transparency." },
-  { num: "06", emoji: "✅", title: "Place Your Order", desc: "Add to cart, pay via Razorpay, and the admin receives your exact design to handcraft." },
+  { num: "01", Icon: Search, title: "Discover Handmade Finds", desc: "Browse floral bouquets, resin art, hoodies, phone cases, and more — every piece made by a real artisan." },
+  { num: "02", Icon: Store, title: "Meet the Maker", desc: "Each listing is sold directly by an independent Craftzone seller. See their story before you shop." },
+  { num: "03", Icon: Heart, title: "Add Your Favorites", desc: "Save pieces to your wishlist or drop them straight into your cart, no waiting required." },
+  { num: "04", Icon: ShieldCheck, title: "Secure Checkout", desc: "Pay safely via Razorpay with full price transparency and zero hidden fees." },
+  { num: "05", Icon: Sparkles, title: "Handcrafted With Care", desc: "Your order goes straight to the artisan's workbench, made fresh just for you." },
+  { num: "06", Icon: Truck, title: "Delivered to Your Door", desc: "Track your order as it travels from handmade to hand-delivered, pan-India." },
 ];
 
 export function HowItWorks() {
@@ -20,14 +20,14 @@ export function HowItWorks() {
             className="inline-flex items-center gap-2 text-[#c47e8c] text-sm tracking-widest uppercase"
           >
             <span className="w-8 h-px bg-[#c47e8c]" />
-            Order Workflow
+            The Craftzone Journey
             <span className="w-8 h-px bg-[#c47e8c]" />
           </span>
           <h2
             style={{ fontFamily: "'Playfair Display', serif", lineHeight: 1.25 }}
             className="text-4xl md:text-5xl text-[#3b2a2a] mt-4"
           >
-            From idea to handmade
+            From maker to your doorstep
             <br />
             <em className="text-[#c47e8c] not-italic">in six simple steps</em>
           </h2>
@@ -49,8 +49,8 @@ export function HowItWorks() {
               >
                 {step.num}
               </span>
-              <div className="w-12 h-12 rounded-2xl bg-[#f9dde5] flex items-center justify-center text-2xl mb-4">
-                {step.emoji}
+              <div className="w-12 h-12 rounded-2xl bg-[#f9dde5] flex items-center justify-center mb-4">
+                <step.Icon size={22} className="text-[#c47e8c]" strokeWidth={1.75} />
               </div>
               <h3 style={{ fontFamily: "'Playfair Display', serif" }} className="text-[#3b2a2a] mb-2">
                 {step.title}
@@ -60,16 +60,6 @@ export function HowItWorks() {
               </p>
             </motion.div>
           ))}
-        </div>
-
-        <div className="text-center mt-12">
-          <Link
-            to="/designer"
-            className="inline-block px-8 py-4 bg-[#c47e8c] text-white rounded-full hover:bg-[#b06a7a] transition-colors duration-200 shadow-lg shadow-[#c47e8c]/20"
-            style={{ fontFamily: "'DM Sans', sans-serif" }}
-          >
-            Open the Designer →
-          </Link>
         </div>
       </div>
     </section>
